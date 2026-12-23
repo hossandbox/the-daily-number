@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 2,
+  "accounts": {
+    "acct-demo-cc-1": {
+      "paymentMode": "statement",
+      "statementBalance": 180.00,
+      "minimumPayment": 35.00,
+      "nextDue": "2026-12-26",
+      "dueDay": 26,
+      "payFromAccountId": "acct-demo-chk-1",
+      "note": "Statement balance reserved as a bill before payday",
+      "lastEdit": {
+        "by": "setup-agent",
+        "actorType": "agent",
+        "at": "2026-12-19T08:00:00.000Z"
+      }
+    }
+  },
+  "transactions": {
+    "tx-demo-pend-1": {
+      "category": "Groceries",
+      "subcategory": "Weekly Food",
+      "note": "Example annotation stored separately from bank facts",
+      "lastEdit": {
+        "by": "setup-agent",
+        "actorType": "agent",
+        "at": "2026-12-19T08:00:00.000Z"
+      }
+    }
+  }
+}

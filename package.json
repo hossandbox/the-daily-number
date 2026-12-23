@@ -1,0 +1,16 @@
+{
+  "name": "the-daily-number-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-hosted safe-to-spend daily budget kit (zero runtime dependencies).",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node app/server.mjs",
+    "sync": "node app/sync.mjs --once",
+    "cli": "node app/cli.mjs",
+    "test": "node test/stage1.test.mjs",
+    "test:freshness": "node test/freshness.test.mjs"
+  }
+}

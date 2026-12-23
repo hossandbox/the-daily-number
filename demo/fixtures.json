@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 1,
+  "description": "Worked formula fixtures for The Daily Number (v2 spec). Every fixture specifies a fixed date, timezone, input state, and published expected operands/results.",
+  "fixtures": [
+    {
+      "id": "spec-anchor",
+      "title": "Spec anchor: $1,000 cash, $300 obligations, $100 cushion, 10 days -> $60/day",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1000.00, "current": 1000.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-rent-part",
+            "name": "Example Apartments",
+            "amount": 200.00,
+            "dueDate": "2026-05-05",
+            "cadence": "dated",
+            "status": "active"
+          },
+          {
+            "id": "bill-power",
+            "name": "City Power & Light",
+            "amount": 100.00,
+            "dueDate": "2026-05-09",
+            "cadence": "dated",
+            "status": "active"
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [
+          {
+            "id": "inc-1",
+            "name": "Acme Corp Payroll",
+            "amount": 2000.00,
+            "nextDate": "2026-05-11",
+            "cadence": "biweekly",
+            "status": "active"
+          }
+        ],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 100000,
+        "reservedCents": 30000,
+        "cushionCents": 10000,
+        "netSafeCents": 60000,
+        "dailyCents": 6000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "pending-not-double-counted",
+      "title": "Pending charge not subtracted again: $1,000 current / $900 available with $100 pending debit -> $900 cash (never $800)",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 900.00, "current": 1000.00 }
+          }
+        ],
+        "promises": [],
+        "debts": [],
+        "transactions": [
+          {
+            "id": "tx-pend-1",
+            "accountId": "acct-chk-1",
+            "date": "2026-05-01",
+            "name": "Corner Grocery Market",
+            "amount": 100.00,
+            "direction": "out",
+            "pending": true
+          }
+        ],
+        "income": [],
+        "cushion": 0.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 90000,
+        "reservedCents": 0,
+        "cushionCents": 0,
+        "netSafeCents": 90000,
+        "dailyCents": 9000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "pending-to-posted-transition",
+      "title": "Pending-to-posted transition invariance: after $100 debit posts ($900 current / $900 available), number stays $90/day",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 900.00, "current": 900.00 }
+          }
+        ],
+        "promises": [],
+        "debts": [],
+        "transactions": [
+          {
+            "id": "tx-posted-1",
+            "accountId": "acct-chk-1",
+            "date": "2026-05-01",
+            "name": "Corner Grocery Market",
+            "amount": 100.00,
+            "direction": "out",
+            "pending": false
+          }
+        ],
+        "income": [],
+        "cushion": 0.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 90000,
+        "reservedCents": 0,
+        "cushionCents": 0,
+        "netSafeCents": 90000,
+        "dailyCents": 9000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "already-paid-bill",
+      "title": "Already-paid bill stops being reserved once posted (and via manual paidMark)",
+      "today": "2026-05-05",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 900.00, "current": 900.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-power",
+            "name": "City Power & Light",
+            "amount": 100.00,
+            "dueDate": "2026-05-06",
+            "cadence": "dated",
+            "status": "active"
+          },
+          {
+            "id": "bill-water",
+            "name": "Example Water Utility",
+            "amount": 50.00,
+            "dueDate": "2026-05-07",
+            "cadence": "dated",
+            "status": "active",
+            "paidMarks": [{ "cycle": "2026-05-07", "date": "2026-05-04", "by": "human" }]
+          },
+          {
+            "id": "bill-internet",
+            "name": "Example Fiber Internet",
+            "amount": 200.00,
+            "dueDate": "2026-05-09",
+            "cadence": "dated",
+            "status": "active"
+          }
+        ],
+        "debts": [],
+        "transactions": [
+          {
+            "id": "tx-power-posted",
+            "accountId": "acct-chk-1",
+            "date": "2026-05-04",
+            "name": "CITY POWER & LIGHT AUTOPAY",
+            "amount": 100.00,
+            "direction": "out",
+            "pending": false
+          }
+        ],
+        "income": [],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-15", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-14",
+        "spendableCashCents": 90000,
+        "reservedCents": 20000,
+        "cushionCents": 10000,
+        "netSafeCents": 60000,
+        "dailyCents": 6000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "paidItemIds": ["bill-power", "bill-water"],
+        "reservedItemIds": ["bill-internet"],
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "payday-boundary",
+      "title": "Payday boundary: day-before-payday (1 day) includes overdue + due today, excludes due ON payday and expected income",
+      "today": "2026-05-10",
+      "timezone": "UTC",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1000.00, "current": 1000.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-overdue",
+            "name": "Example Gas Utility",
+            "amount": 150.00,
+            "dueDate": "2026-05-05",
+            "cadence": "dated",
+            "status": "active"
+          },
+          {
+            "id": "bill-day-before",
+            "name": "Example Wireless",
+            "amount": 250.00,
+            "dueDate": "2026-05-10",
+            "cadence": "dated",
+            "status": "active"
+          },
+          {
+            "id": "bill-on-payday",
+            "name": "Example Auto Insurance",
+            "amount": 400.00,
+            "dueDate": "2026-05-11",
+            "cadence": "dated",
+            "status": "active"
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [
+          {
+            "id": "inc-payday",
+            "name": "Acme Corp Payroll",
+            "amount": 2500.00,
+            "nextDate": "2026-05-11",
+            "cadence": "biweekly",
+            "status": "active"
+          }
+        ],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 1,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 100000,
+        "reservedCents": 40000,
+        "cushionCents": 10000,
+        "netSafeCents": 50000,
+        "dailyCents": 50000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "reservedItemIds": ["bill-overdue", "bill-day-before"],
+        "upcomingItemIds": ["bill-on-payday"],
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "negative-funds-shortfall",
+      "title": "Negative funds: displays $0/day plus exact shortfall ($250.00)",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 400.00, "current": 400.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-rent",
+            "name": "Example Apartments",
+            "amount": 550.00,
+            "dueDate": "2026-05-03",
+            "cadence": "dated",
+            "status": "active"
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-06", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "shortfall",
+        "days": 5,
+        "windowEnd": "2026-05-05",
+        "spendableCashCents": 40000,
+        "reservedCents": 55000,
+        "cushionCents": 10000,
+        "netSafeCents": -25000,
+        "dailyCents": 0,
+        "shortfallCents": 25000,
+        "isShortfall": true,
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "missing-balance",
+      "title": "Missing available balance on a selected cash account refuses to guess (status: missing_balance, dailyCents: null)",
+      "today": "2026-05-01",
+      "timezone": "UTC",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-missing",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": null, "current": 800.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-1",
+            "name": "City Power & Light",
+            "amount": 100.00,
+            "dueDate": "2026-05-05",
+            "cadence": "dated",
+            "status": "active"
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "missing_balance",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": null,
+        "reservedCents": 10000,
+        "cushionCents": 10000,
+        "netSafeCents": null,
+        "dailyCents": null,
+        "shortfallCents": null,
+        "isShortfall": false,
+        "missingBalanceAccountIds": ["acct-chk-missing"],
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "credit-card-and-savings-rules",
+      "title": "Credit card balance is debt, statement payment reserved, card limit & unselected savings excluded, card purchase does not reduce cash",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1200.00, "current": 1200.00 }
+          },
+          {
+            "id": "acct-sav-1",
+            "name": "First Example Bank Savings",
+            "institution": "First Example Bank",
+            "mask": "1002",
+            "type": "depository",
+            "subtype": "savings",
+            "balances": { "available": 5000.00, "current": 5000.00 }
+          },
+          {
+            "id": "acct-cc-1",
+            "name": "Example Rewards Card",
+            "institution": "Example Card Bank",
+            "mask": "3001",
+            "type": "credit",
+            "subtype": "credit card",
+            "includeInCash": true,
+            "balances": { "available": 4550.00, "current": 450.00, "limit": 5000.00 },
+            "paymentMode": "statement",
+            "statementBalance": 200.00,
+            "minimumPayment": 35.00,
+            "nextDue": "2026-05-08"
+          }
+        ],
+        "promises": [],
+        "debts": [],
+        "transactions": [
+          {
+            "id": "tx-cc-spend",
+            "accountId": "acct-cc-1",
+            "date": "2026-05-01",
+            "name": "Neighborhood Cafe",
+            "amount": 120.00,
+            "direction": "out",
+            "pending": false
+          }
+        ],
+        "income": [],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 120000,
+        "reservedCents": 20000,
+        "cushionCents": 10000,
+        "netSafeCents": 90000,
+        "dailyCents": 9000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "totalDebtCents": 45000,
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "cash-location-warning",
+      "title": "Cash-location warning: pooled number is positive ($150/day), but Bills Checking is $150 short of its assigned bill",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-bills",
+            "name": "Example Credit Union Bills Checking",
+            "institution": "Example Credit Union",
+            "mask": "2001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 200.00, "current": 200.00 }
+          },
+          {
+            "id": "acct-chk-main",
+            "name": "First Example Bank Primary Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1000.00, "current": 1000.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-rent",
+            "name": "Example Apartments",
+            "amount": 350.00,
+            "dueDate": "2026-05-03",
+            "cadence": "dated",
+            "status": "active",
+            "payFromAccountId": "acct-chk-bills"
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [],
+        "cushion": 100.00,
+        "payday": { "nextDate": "2026-05-06", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 5,
+        "windowEnd": "2026-05-05",
+        "spendableCashCents": 120000,
+        "reservedCents": 35000,
+        "cushionCents": 10000,
+        "netSafeCents": 75000,
+        "dailyCents": 15000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "cashLocationWarningCount": 1,
+        "cashLocationWarningAccountId": "acct-chk-bills",
+        "cashLocationWarningDeficitCents": 15000
+      }
+    },
+    {
+      "id": "overdue-monthly-bill-rollover",
+      "title": "Unpaid prior-month monthly bill remains reserved after month rollover ($500 bill dueDay 25, $1,000 cash on Jan 3)",
+      "today": "2027-01-03",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1000.00, "current": 1000.00 }
+          }
+        ],
+        "promises": [
+          {
+            "id": "bill-monthly-rent",
+            "name": "Example Monthly Rent",
+            "amount": 500.00,
+            "dueDay": 25,
+            "cadence": "monthly",
+            "startDate": "2026-12-01",
+            "status": "active",
+            "paidMarks": []
+          }
+        ],
+        "debts": [],
+        "transactions": [],
+        "income": [],
+        "cushion": 0.00,
+        "payday": { "nextDate": "2027-01-15", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 12,
+        "windowEnd": "2027-01-14",
+        "spendableCashCents": 100000,
+        "reservedCents": 50000,
+        "cushionCents": 0,
+        "netSafeCents": 50000,
+        "dailyCents": 4166,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "reservedItemIds": ["bill-monthly-rent"],
+        "upcomingItemIds": ["bill-monthly-rent"],
+        "cashLocationWarningCount": 0
+      }
+    },
+    {
+      "id": "credit-card-missing-due-date",
+      "title": "Credit card with $800 balance and no due date reserves $800 conservatively as due today and emits card_due_date_missing error",
+      "today": "2026-05-01",
+      "timezone": "America/New_York",
+      "input": {
+        "accounts": [
+          {
+            "id": "acct-chk-1",
+            "name": "First Example Bank Checking",
+            "institution": "First Example Bank",
+            "mask": "1001",
+            "type": "depository",
+            "subtype": "checking",
+            "balances": { "available": 1000.00, "current": 1000.00 }
+          },
+          {
+            "id": "acct-cc-nodue",
+            "name": "Example Rewards Card",
+            "institution": "Example Card Bank",
+            "mask": "3002",
+            "type": "credit",
+            "subtype": "credit card",
+            "balances": { "available": 4200.00, "current": 800.00, "limit": 5000.00 },
+            "paymentMode": "statement"
+          }
+        ],
+        "promises": [],
+        "debts": [],
+        "transactions": [],
+        "income": [],
+        "cushion": 0.00,
+        "payday": { "nextDate": "2026-05-11", "cadence": "biweekly" }
+      },
+      "expected": {
+        "status": "ok",
+        "days": 10,
+        "windowEnd": "2026-05-10",
+        "spendableCashCents": 100000,
+        "reservedCents": 80000,
+        "cushionCents": 0,
+        "netSafeCents": 20000,
+        "dailyCents": 2000,
+        "shortfallCents": 0,
+        "isShortfall": false,
+        "totalDebtCents": 80000,
+        "reservedItemIds": ["cc-pay-acct-cc-nodue"],
+        "cashLocationWarningCount": 0
+      }
+    }
+  ]
+}

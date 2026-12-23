@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17141f">
+<title>Connect Bank — The Daily Number</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app connect-app">
+  <div class="login-gate" style="display:flex">
+    <div class="login-card" id="connect-card">
+      <div class="login-sun" aria-hidden="true">☀</div>
+      <h1 id="c-title">Bank Authorization</h1>
+      <p class="lede" id="c-desc">Complete bank sign-in, MFA, and read-only consent on your own device via Plaid Link. This app never moves money and never asks for your bank password directly.</p>
+
+      <form id="c-login-form" hidden autocomplete="off">
+        <div class="field">
+          <label for="c-pass">App password</label>
+          <input id="c-pass" type="password" autocomplete="current-password" required placeholder="Enter app password">
+        </div>
+        <button class="btn primary" type="submit">Sign in to continue</button>
+      </form>
+
+      <div id="c-ready" hidden>
+        <div class="card" id="c-info" style="margin-bottom:14px;text-align:left"></div>
+        <button class="btn primary" id="c-launch">Open Plaid Link</button>
+      </div>
+
+      <p id="c-status" class="small" style="margin-top:12px" role="status" aria-live="polite"></p>
+      <a class="link" href="/" style="margin-top:8px">← Back to The Daily Number</a>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script>
+<script>
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const handoffId = params.get('handoff') || null;
+  const queryMode = params.get('mode') === 'update' ? 'update' : 'connect';
+  const queryItemId = params.get('itemId') || null;
+
+  let csrfToken = null;
+  let mode = queryMode;
+  let itemId = queryItemId;
+
+  const $ = s => document.querySelector(s);
+  const setStatus = (msg, isErr) => {
+    const el = $('#c-status');
+    el.textContent = msg;
+    el.style.color = isErr ? 'var(--rose)' : 'var(--sage)';
+  };
+
+  async function api(method, url, body) {
+    const headers = {};
+    if (method !== 'GET') {
+      headers['content-type'] = 'application/json';
+      if (csrfToken) headers['x-csrf-token'] = csrfToken;
+    }
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: method !== 'GET' ? JSON.stringify(body || {}) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function initAuthenticated() {
+    $('#c-login-form').hidden = true;
+    $('#c-ready').hidden = false;
+
+    if (handoffId) {
+      const ticket = await api('GET', `/api/plaid/handoff/${encodeURIComponent(handoffId)}`);
+      mode = ticket.mode;
+      itemId = ticket.itemId;
+      $('#c-title').textContent = mode === 'update' ? 'Reconnect Bank (Update Mode)' : 'Connect Your Bank';
+      $('#c-info').innerHTML = `
+        <b>Handoff session active</b>
+        <p class="muted small" style="margin-top:6px">Mode: <b>${mode === 'update' ? 'Reconnect existing bank (update mode)' : 'New read-only bank connection'}</b></p>
+        <p class="muted small" style="margin-top:4px">Expires: ${new Date(ticket.expiresAt).toLocaleTimeString()}</p>`;
+    } else {
+      $('#c-title').textContent = mode === 'update' ? 'Reconnect Bank (Update Mode)' : 'Connect Your Bank';
+      $('#c-info').innerHTML = `
+        <b>Direct read-only connection</b>
+        <p class="muted small" style="margin-top:6px">${mode === 'update' ? 'Reconnecting your existing Plaid Item without creating a duplicate.' : 'Note: Plaid Trial accounts have a lifetime limit of 10 Production Items. Avoid connecting the same institution twice.'}</p>`;
+    }
+  }
+
+  async function launchPlaidLink() {
+    if (!window.Plaid) {
+      return setStatus('Plaid Link script did not load. Check network access to cdn.plaid.com.', true);
+    }
+    $('#c-launch').disabled = true;
+    setStatus('Creating Link token…', false);
+    try {
+      const tok = await api('POST', '/api/plaid/link-token', { mode, itemId });
+      const handler = window.Plaid.create({
+        token: tok.linkToken,
+        onSuccess: async (publicToken, metadata) => {
+          setStatus('Completing secure token exchange and initial sync…', false);
+          try {
+            const res = await api('POST', '/api/plaid/exchange', {
+              mode,
+              itemId,
+              handoffId,
+              publicToken: mode === 'update' ? null : publicToken,
+              institution: metadata && metadata.institution ? metadata.institution : {},
+              accounts: metadata && Array.isArray(metadata.accounts) ? metadata.accounts : []
+            });
+            setStatus(
+              mode === 'update'
+                ? 'Bank reconnected and synced successfully. You can return to the app or tell your agent to continue.'
+                : `Connected ${res.institutionName || 'institution'} (${res.accountsCount || 0} accounts) and completed initial sync.`,
+              false
+            );
+          } catch (err) {
+            setStatus(`Exchange failed: ${err.message}`, true);
+            $('#c-launch').disabled = false;
+          }
+        },
+        onExit: (err) => {
+          $('#c-launch').disabled = false;
+          if (err) {
+            setStatus(`Link exited: ${err.display_message || err.error_message || err.error_code}`, true);
+          } else {
+            setStatus('Link closed before completion. You can try again whenever ready.', false);
+          }
+        }
+      });
+      handler.open();
+    } catch (err) {
+      setStatus(`Could not start Plaid Link: ${err.message}`, true);
+      $('#c-launch').disabled = false;
+    }
+  }
+
+  $('#c-launch').addEventListener('click', launchPlaidLink);
+
+  $('#c-login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    setStatus('Signing in…', false);
+    try {
+      const res = await api('POST', '/api/auth/login', { password: $('#c-pass').value });
+      csrfToken = res.csrfToken;
+      $('#c-pass').value = '';
+      setStatus('', false);
+      await initAuthenticated();
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  });
+
+  (async () => {
+    try {
+      const st = await api('GET', '/api/auth/status');
+      if (!st.plaidConfigured) {
+        setStatus('Plaid is not configured on this server (currently in demo mode).', true);
+        return;
+      }
+      if (st.authenticated) {
+        csrfToken = st.csrfToken;
+        await initAuthenticated();
+      } else {
+        $('#c-login-form').hidden = false;
+      }
+    } catch (err) {
+      setStatus(err.message, true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

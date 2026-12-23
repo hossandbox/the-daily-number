@@ -1,0 +1,39 @@
+[Unit]
+Description=The Daily Number (self-hosted safe-to-spend budget app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dailynumber
+Group=dailynumber
+WorkingDirectory=/opt/daily-number
+EnvironmentFile=/etc/daily-number/.env
+ExecStart=/usr/bin/node /opt/daily-number/app/server.mjs
+
+# Start on boot and recover automatically from unexpected crashes
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# Hardening — least privilege, write access ONLY to DATA_DIR
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/daily-number
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+UMask=0077
+
+# Bounded journald logging (secrets are redacted by the app)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=daily-number
+
+[Install]
+WantedBy=multi-user.target

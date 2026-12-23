@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17141f">
+<title>The Daily Number</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daily Number">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Login Gate (shown whenever unauthenticated; no financial data is loaded until sign-in) -->
+  <section class="login-gate" id="login-gate" hidden aria-label="Sign in">
+    <div class="login-card">
+      <div class="login-sun" aria-hidden="true">☀</div>
+      <h1>The Daily Number</h1>
+      <p class="lede">Safe to spend today, on your own server. Read-only against your money — this app never pays, transfers, or moves funds.</p>
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input id="login-pass" type="password" autocomplete="current-password" required placeholder="Enter app password">
+        </div>
+        <p class="login-err" id="login-err" role="alert" hidden></p>
+        <button class="btn primary" type="submit" id="login-btn">Sign in</button>
+      </form>
+      <p class="muted small" id="login-mode"></p>
+    </div>
+  </section>
+
+  <!-- Main Authenticated App Shell -->
+  <div class="shell" id="shell" hidden>
+    <header class="top">
+      <div class="brand">
+        <b>The Daily Number</b>
+        <span id="today"></span>
+      </div>
+      <button class="chip" id="sync-btn" data-act="sync" aria-label="Check sync status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+        <span id="sync-stamp">Synced —</span>
+      </button>
+      <button class="iconbtn" data-act="theme" aria-label="Switch theme" id="theme-btn" title="Switch theme"></button>
+      <button class="iconbtn" data-act="logout" aria-label="Sign out" id="logout-btn" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </header>
+
+    <div class="banner" id="banner" role="status" aria-live="polite"><p></p></div>
+
+    <main class="pages" id="pages">
+      <section class="page" id="p-today" aria-label="Today"></section>
+      <section class="page" id="p-bills" aria-label="Bills"></section>
+      <section class="page" id="p-debts" aria-label="Debts"></section>
+      <section class="page" id="p-mirror" aria-label="Mirror"></section>
+      <section class="page" id="p-bank" aria-label="Bank & Audit"></section>
+    </main>
+
+    <nav class="tabs" id="tabs" role="tablist"><div class="pill" id="pill"></div></nav>
+
+    <div class="scrim" id="scrim" data-act="close"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+      <div class="grab">
+        <b id="sheet-title"></b>
+        <button class="iconbtn" data-act="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="body" id="sheet-body"></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script src="math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

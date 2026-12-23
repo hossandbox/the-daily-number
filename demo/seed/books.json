@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "cushion": 200.00,
+  "payday": {
+    "nextDate": "2026-12-29",
+    "cadence": "biweekly"
+  },
+  "promises": [
+    {
+      "id": "bill-demo-rent",
+      "name": "Example Apartments",
+      "amount": 600.00,
+      "dueDate": "2026-12-24",
+      "cadence": "monthly",
+      "dueDay": 24,
+      "category": "housing",
+      "variable": false,
+      "payFromAccountId": "acct-demo-chk-1",
+      "payUrl": "https://example.org/pay/apartments",
+      "note": "Monthly rent (fabricated demo entry)",
+      "status": "active",
+      "paidMarks": []
+    },
+    {
+      "id": "bill-demo-power",
+      "name": "City Power & Light",
+      "amount": 120.00,
+      "dueDate": "2026-12-22",
+      "cadence": "monthly",
+      "dueDay": 22,
+      "category": "utilities",
+      "variable": true,
+      "payFromAccountId": "acct-demo-chk-1",
+      "payUrl": "https://example.org/pay/power",
+      "note": "Demo utility bill (entered by demo setup agent)",
+      "status": "active",
+      "paidMarks": [],
+      "lastEdit": {
+        "by": "setup-agent",
+        "actorType": "agent",
+        "at": "2026-12-19T08:00:00.000Z"
+      }
+    },
+    {
+      "id": "bill-demo-fiber",
+      "name": "Example Fiber Internet",
+      "amount": 80.00,
+      "dueDate": "2026-12-18",
+      "cadence": "monthly",
+      "dueDay": 18,
+      "category": "utilities",
+      "variable": false,
+      "payFromAccountId": "acct-demo-chk-1",
+      "payUrl": "https://example.org/pay/fiber",
+      "note": "Already posted in demo register — stops being reserved automatically",
+      "status": "active",
+      "paidMarks": []
+    },
+    {
+      "id": "bill-demo-insurance",
+      "name": "Example Auto Insurance",
+      "amount": 150.00,
+      "dueDate": "2027-01-02",
+      "cadence": "monthly",
+      "dueDay": 2,
+      "category": "insurance",
+      "variable": false,
+      "payFromAccountId": "acct-demo-chk-1",
+      "payUrl": null,
+      "note": "Due after next payday — shown as upcoming, not reserved yet",
+      "status": "active",
+      "paidMarks": []
+    }
+  ],
+  "debts": [
+    {
+      "id": "debt-demo-auto",
+      "name": "Example Credit Union Auto Loan",
+      "balance": 6400.00,
+      "original": 12000.00,
+      "monthlyPayment": 250.00,
+      "nextDue": "2027-01-05",
+      "dueDay": 5,
+      "payFromAccountId": "acct-demo-chk-1",
+      "note": "Fabricated demo auto loan",
+      "status": "active",
+      "paidMarks": []
+    }
+  ],
+  "goals": [],
+  "income": [
+    {
+      "id": "inc-demo-payroll",
+      "name": "Acme Corp Payroll",
+      "amount": 2200.00,
+      "nextDate": "2026-12-29",
+      "cadence": "biweekly",
+      "status": "active"
+    }
+  ],
+  "updatedAt": "2026-12-19T08:00:00.000Z"
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "source": "demo-seed",
+  "accounts": [
+    {
+      "id": "acct-demo-chk-1",
+      "itemId": "item-demo-1",
+      "institutionId": "ins-demo-first-example",
+      "institution": "First Example Bank",
+      "name": "Primary Checking",
+      "mask": "1001",
+      "type": "depository",
+      "subtype": "checking",
+      "balances": {
+        "available": 1500.00,
+        "current": 1550.00,
+        "limit": null
+      },
+      "isoCurrencyCode": "USD",
+      "balanceSource": "cached",
+      "balancesUpdatedAt": "2026-12-19T08:00:00.000Z"
+    },
+    {
+      "id": "acct-demo-sav-1",
+      "itemId": "item-demo-1",
+      "institutionId": "ins-demo-first-example",
+      "institution": "First Example Bank",
+      "name": "Emergency Savings",
+      "mask": "1002",
+      "type": "depository",
+      "subtype": "savings",
+      "balances": {
+        "available": 3000.00,
+        "current": 3000.00,
+        "limit": null
+      },
+      "isoCurrencyCode": "USD",
+      "balanceSource": "cached",
+      "balancesUpdatedAt": "2026-12-19T08:00:00.000Z"
+    },
+    {
+      "id": "acct-demo-cc-1",
+      "itemId": "item-demo-2",
+      "institutionId": "ins-demo-card-bank",
+      "institution": "Example Card Bank",
+      "name": "Example Rewards Card",
+      "mask": "3001",
+      "type": "credit",
+      "subtype": "credit card",
+      "balances": {
+        "available": 4580.00,
+        "current": 420.00,
+        "limit": 5000.00
+      },
+      "isoCurrencyCode": "USD",
+      "balanceSource": "cached",
+      "balancesUpdatedAt": "2026-12-19T08:00:00.000Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx-demo-pend-1",
+      "itemId": "item-demo-1",
+      "accountId": "acct-demo-chk-1",
+      "date": "2026-12-19",
+      "name": "Corner Grocery Market",
+      "merchantName": "Corner Grocery Market",
+      "amount": 50.00,
+      "direction": "out",
+      "pending": true,
+      "category": "Food And Drink",
+      "subcategory": "Groceries"
+    },
+    {
+      "id": "tx-demo-fiber-paid",
+      "itemId": "item-demo-1",
+      "accountId": "acct-demo-chk-1",
+      "date": "2026-12-17",
+      "name": "EXAMPLE FIBER INTERNET",
+      "merchantName": "Example Fiber Internet",
+      "amount": 80.00,
+      "direction": "out",
+      "pending": false,
+      "category": "Utilities",
+      "subcategory": "Internet"
+    },
+    {
+      "id": "tx-demo-cc-coffee",
+      "itemId": "item-demo-2",
+      "accountId": "acct-demo-cc-1",
+      "date": "2026-12-18",
+      "name": "Neighborhood Cafe",
+      "merchantName": "Neighborhood Cafe",
+      "amount": 18.00,
+      "direction": "out",
+      "pending": false,
+      "category": "Food And Drink",
+      "subcategory": "Coffee"
+    },
+    {
+      "id": "tx-demo-pay-1",
+      "itemId": "item-demo-1",
+      "accountId": "acct-demo-chk-1",
+      "date": "2026-12-15",
+      "name": "ACME CORP PAYROLL",
+      "merchantName": "Acme Corp",
+      "amount": 2200.00,
+      "direction": "in",
+      "pending": false,
+      "category": "Income",
+      "subcategory": "Wages"
+    }
+  ],
+  "syncStatus": {
+    "lastAttemptAt": "2026-12-19T08:00:00.000Z",
+    "lastSuccessfulSyncAt": "2026-12-19T08:00:00.000Z",
+    "underlyingDataFreshnessAt": "2026-12-19T07:30:00.000Z",
+    "balanceFreshness": {
+      "source": "cached",
+      "updatedAt": "2026-12-19T07:30:00.000Z",
+      "lastRealtimeRefreshAt": null,
+      "productAvailable": true,
+      "productUnavailableCode": null,
+      "productUnavailableReason": null,
+      "productUnavailableAt": null,
+      "lastError": null
+    },
+    "lastError": null,
+    "items": {}
+  }
+}
